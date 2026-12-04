@@ -275,3 +275,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (bookingModal) bookingModal.classList.add('show');
     }
 });
+
+// The Book a Table page (bambu.ie/book-a-table/) opens the booking form straight away.
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('[data-auto-book]')) {
+        const bookingModal = document.getElementById('booking-modal');
+        if (bookingModal) bookingModal.classList.add('show');
+    }
+});

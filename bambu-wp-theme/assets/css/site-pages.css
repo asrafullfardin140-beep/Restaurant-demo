@@ -72,3 +72,5 @@ footer.site-footer{background:#13110f;padding:72px 32px 0;border-top:1px solid #
 }
 @media(prefers-reduced-motion:reduce){.mobile-hero-header .calendar-btn,.mobile-hero-header .mobile-actions.right{transition:none}}
 .text-menu ul{list-style:none;margin:16px 0 0;padding:0}.text-menu li{color:var(--text-muted);line-height:1.6;padding:8px 0;border-bottom:1px solid #ceaa7b20}.text-menu li strong{color:var(--text-main);font-weight:600}
+.site-footer .footer-pages{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;padding:24px 0;border-top:1px solid #ceaa7b25}.site-footer .footer-pages a{color:#e5bd88;font-size:.85rem;min-height:44px;display:inline-flex;align-items:center}
+.content-page .page-actions .btn-solid{display:inline-flex;align-items:center;width:auto;min-height:48px;padding:12px 28px;background:#dfbb8b;color:#171310;border:1px solid #dfbb8b;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.content-page .page-actions .btn-solid:hover{background:#f0d3ac}.content-page .page-intro .page-actions{margin-top:32px}

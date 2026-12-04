@@ -8,6 +8,16 @@
  * To add blog/page content later, edit this file.
  */
 get_header();
+
+if ( is_page() ) :
+    while ( have_posts() ) : the_post(); ?>
+    <main id="main-content" class="content-page"<?php echo 'book-a-table' === get_post_field( 'post_name' ) ? ' data-auto-book' : ''; ?>>
+        <?php the_content(); ?>
+    </main>
+<?php endwhile;
+    get_footer();
+    return;
+endif;
 ?>
 
     <main style="padding-top: 120px; min-height: 60vh; max-width: 900px; margin: 0 auto; padding: 120px 2rem 4rem;">

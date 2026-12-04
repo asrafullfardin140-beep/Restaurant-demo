@@ -70,7 +70,7 @@ $t = get_template_directory_uri();
             </div>
 
             <!-- Desktop navigation links -->
-            <div class="nav-links"><a href="<?php echo esc_url( home_url( '/our-story/' ) ); ?>">Our Story</a><a href="<?php echo esc_url( home_url( '/menu/' ) ); ?>">Menu</a><a href="<?php echo esc_url( home_url( '/gallery/' ) ); ?>">Gallery</a><a class="desktop-order" href="https://food-hub.ie/limerick/bambu-restaurant/4204725/ordernow" target="_blank" rel="noopener">Order Now</a><a class="desktop-book btn-book" href="#">Book a Table</a></div>
+            <div class="nav-links"><a href="<?php echo esc_url( home_url( '/our-story/' ) ); ?>">Our Story</a><a href="<?php echo esc_url( home_url( '/menu/' ) ); ?>">Menu</a><a href="<?php echo esc_url( home_url( '/gallery/' ) ); ?>">Gallery</a><a href="<?php echo esc_url( home_url( '/visit/' ) ); ?>">Visit</a><a class="desktop-order" href="https://food-hub.ie/limerick/bambu-restaurant/4204725/ordernow" target="_blank" rel="noopener">Order Now</a><a class="desktop-book btn-book" href="<?php echo esc_url( home_url( '/book-a-table/' ) ); ?>">Book a Table</a></div>
 
             <!-- Mobile dropdown navigation -->
             <div class="mobile-nav-menu" id="mobile-nav-menu">
@@ -80,6 +80,8 @@ $t = get_template_directory_uri();
                 <a href="<?php echo esc_url( home_url( '/gallery/' ) ); ?>"<?php echo ( is_page_template( 'page-gallery.php' ) || is_page( 'gallery' ) ) ? ' aria-current="page"' : ''; ?>>GALLERY</a>
                 <a href="https://maps.app.goo.gl/QWcCknw64kSChXoe8" target="_blank" rel="noopener">GET DIRECTIONS</a>
                 <a href="<?php echo esc_url( home_url( '/menu/' ) ); ?>">MENU</a>
+                <a href="<?php echo esc_url( home_url( '/book-a-table/' ) ); ?>">BOOK A TABLE</a>
+                <a href="<?php echo esc_url( home_url( '/order-online/' ) ); ?>">ORDER ONLINE</a>
             </div>
 
         </div>
