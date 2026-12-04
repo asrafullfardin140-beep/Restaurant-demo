@@ -151,8 +151,13 @@ function bambu_restaurant_schema() {
     $data = array(
         '@context'            => 'https://schema.org',
         '@type'               => 'Restaurant',
+        '@id'                 => 'https://bambu.ie/#restaurant',
         'name'                => 'Bambu Restaurant',
+        'alternateName'       => array( 'Bambu', 'Bambu Indian & Thai Restaurant', 'Bambu Limerick' ),
         'url'                 => 'https://bambu.ie/',
+        'logo'                => get_template_directory_uri() . '/assets/logo.webp',
+        'image'               => get_template_directory_uri() . '/assets/hero-1.jpg',
+        'email'               => 'info@bambu.ie',
         'telephone'           => '+353 61 217 661',
         'servesCuisine'       => array( 'Indian', 'Thai' ),
         'menu'                => 'https://bambu.ie/menu/',
@@ -166,12 +171,45 @@ function bambu_restaurant_schema() {
             'postalCode'      => 'V94 FH02',
             'addressCountry'  => 'IE',
         ),
+        'openingHoursSpecification' => array(
+            array(
+                '@type'     => 'OpeningHoursSpecification',
+                'dayOfWeek' => array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' ),
+                'opens'     => '17:00',
+                'closes'    => '22:45',
+            ),
+            array(
+                '@type'     => 'OpeningHoursSpecification',
+                'dayOfWeek' => 'Sunday',
+                'opens'     => '14:00',
+                'closes'    => '22:00',
+            ),
+        ),
         'sameAs'              => array(
             'https://www.facebook.com/bambulimerick/',
             'https://www.instagram.com/bambu_restaurant_limerick/',
             'https://www.tiktok.com/@bambu.restaurant',
+            'https://www.tripadvisor.ie/Restaurant_Review-g186621-d2074015-Reviews-Bambu-Limerick_County_Limerick.html',
         ),
     );
     echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'bambu_restaurant_schema', 5 );
+
+// ─── SEO: site name for Google (helps bambu.ie show as the official Bambu site) ───
+function bambu_website_schema() {
+    if ( ! is_front_page() ) {
+        return;
+    }
+    $data = array(
+        '@context'      => 'https://schema.org',
+        '@type'         => 'WebSite',
+        '@id'           => 'https://bambu.ie/#website',
+        'name'          => 'Bambu Restaurant',
+        'alternateName' => array( 'Bambu', 'Bambu Indian & Thai Restaurant', 'bambu.ie' ),
+        'url'           => 'https://bambu.ie/',
+        'publisher'     => array( '@id' => 'https://bambu.ie/#restaurant' ),
+    );
+    echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+}
+add_action( 'wp_head', 'bambu_website_schema', 4 );
