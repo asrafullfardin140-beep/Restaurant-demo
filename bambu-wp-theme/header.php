@@ -3,8 +3,9 @@
 <head>
     <meta charset="<?php bloginfo( 'charset' ); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Bambu Indian & Thai Restaurant, Limerick — Award-winning Indian and Thai cuisine in the heart of Limerick City. Book a table online or call +353 61 217 661.">
+    <meta name="description" content="<?php echo esc_attr( function_exists( 'bambu_meta_description' ) ? bambu_meta_description() : 'Bambu Indian & Thai Restaurant, Limerick' ); ?>">
     <meta name="theme-color" content="#0f0d0c">
+    <meta name="google-site-verification" content="YYxViaIAJMgpKFNVtfJSIWldtYGUA4whwLVdaXKtnrk" />
     <?php
     $bambu_preload_image = ( is_page_template( 'page-gallery.php' ) || is_page( 'gallery' ) )
         ? '/assets/anim-11.webp'
