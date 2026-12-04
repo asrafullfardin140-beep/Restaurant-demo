@@ -56,6 +56,9 @@
      const motion = matchMedia('(prefers-reduced-motion: reduce)');
      let wanted = !motion.matches && !navigator.connection?.saveData;
      let visible = true;
+     // Wait until the page has fully loaded, then a moment more, so the 4 MB video
+     // never competes with the first paint (poster image shows until then).
+     let ready = false;
      let selected = '';
      const label = () => { control.textContent = video.paused ? 'Play background video' : 'Pause background video'; };
      const source = () => {
@@ -67,7 +70,7 @@
        video.load();
      };
      const sync = () => {
-       if (wanted && visible && !document.hidden) {
+       if (ready && wanted && visible && !document.hidden) {
          source();
          video.muted = true;
          video.play().catch(label);
@@ -89,6 +92,8 @@
        new IntersectionObserver(entries => { visible = entries[0].isIntersecting; sync(); }, {threshold:0})
          .observe(video.closest('.hero'));
      } else sync();
+     const start = () => setTimeout(() => { ready = true; sync(); }, 1500);
+     if (document.readyState === 'complete') start(); else window.addEventListener('load', start, {once:true});
    }
 
    const toggle = document.querySelector('.menu-toggle'), menu = document.querySelector('.mobile-nav-menu');

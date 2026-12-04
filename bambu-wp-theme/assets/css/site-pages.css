@@ -71,3 +71,4 @@ footer.site-footer{background:#13110f;padding:72px 32px 0;border-top:1px solid #
  .menu-page-counter{letter-spacing:0;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){.mobile-hero-header .calendar-btn,.mobile-hero-header .mobile-actions.right{transition:none}}
+.text-menu ul{list-style:none;margin:16px 0 0;padding:0}.text-menu li{color:var(--text-muted);line-height:1.6;padding:8px 0;border-bottom:1px solid #ceaa7b20}.text-menu li strong{color:var(--text-main);font-weight:600}

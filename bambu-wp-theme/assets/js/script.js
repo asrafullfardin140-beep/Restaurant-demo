@@ -123,6 +123,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 modal.classList.remove('show');
             }
         });
+
+        // Links such as bambu.ie/#book (Google Business Profile "Reservations") open the form.
+        const openFromHash = () => {
+            if (/^#(book|booking|reserve)$/i.test(window.location.hash)) modal.classList.add('show');
+        };
+        openFromHash();
+        window.addEventListener('hashchange', openFromHash);
     }
 
     const form = document.getElementById('premium-booking-form');
