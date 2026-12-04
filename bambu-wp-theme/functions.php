@@ -50,23 +50,16 @@ function bambu_enqueue_scripts() {
         );
     }
 
-    // 3. EmailJS — loaded in <head> so it's available when our script runs
-    wp_enqueue_script(
-        'emailjs',
-        'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js',
-        [],
-        null,
-        false // load in head
-    );
-
     // 4. Main site script
     wp_enqueue_script(
         'bambu-script',
         get_template_directory_uri() . '/assets/js/script.js',
-        [ 'emailjs' ],
-        '1.0',
+        [],
+        filemtime( get_template_directory() . '/assets/js/script.js' ),
         true // load in footer
     );
+
+    wp_localize_script( 'bambu-script', 'bambuBooking', array( 'ajaxUrl' => admin_url( 'admin-ajax.php' ) ) );
 
     if ( is_page_template( 'page-gallery.php' ) || is_page( 'gallery' ) ) {
         wp_enqueue_script(
@@ -90,3 +83,135 @@ remove_action( 'wp_print_styles', 'print_emoji_styles' );
 remove_action( 'wp_head', 'wp_generator' );
 remove_action( 'wp_head', 'wlwmanifest_link' );
 remove_action( 'wp_head', 'rsd_link' );
+
+require_once get_template_directory() . '/booking.php';
+
+// ─── SEO: force HTTPS, redirect old URLs, homepage canonical (Cybro, Nov 2026) ───
+function bambu_seo_redirects() {
+    if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+        return;
+    }
+    $https = is_ssl()
+        || ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && 'https' === strtolower( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) );
+    $uri  = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/';
+    $path = strtolower( rtrim( (string) parse_url( $uri, PHP_URL_PATH ), '/' ) );
+    $old  = array( '/about' => '/our-story/', '/contact' => '/visit/', '/info' => '/visit/' );
+    if ( isset( $old[ $path ] ) ) {
+        wp_redirect( 'https://bambu.ie' . $old[ $path ], 301 );
+        exit;
+    }
+    if ( ! $https ) {
+        wp_redirect( 'https://bambu.ie' . $uri, 301 );
+        exit;
+    }
+}
+add_action( 'template_redirect', 'bambu_seo_redirects', 1 );
+
+function bambu_home_canonical() {
+    if ( is_front_page() ) {
+        echo '<link rel="canonical" href="https://bambu.ie/" />' . "\n";
+    }
+}
+add_action( 'wp_head', 'bambu_home_canonical', 1 );
+
+// ─── SEO: page titles, meta descriptions, Restaurant schema (Cybro, Nov 2026) ───
+function bambu_seo_map() {
+    return array(
+        'home'      => array( "Indian & Thai Restaurant Limerick | Bambu, O'Connell St", "Bambu is a halal Indian & Thai restaurant on O'Connell Street, Limerick. Curries, tandoori, biryani & Thai dishes. Dine in, takeaway or delivery. Book online." ),
+        'menu'      => array( 'Menu | Indian & Thai Food Limerick – Bambu', 'See the Bambu menu: Indian curries, tandoori, biryani, Pad Thai, green & red curry and vegetarian options. Order takeaway or delivery in Limerick.' ),
+        'visit'     => array( 'Book a Table & Opening Hours | Bambu Limerick', "Book a table at Bambu, 28 O'Connell Street, Limerick V94 FH02. Opening hours, directions, parking and FAQs. Call 061 217 661." ),
+        'our-story' => array( 'Our Story | Halal Indian & Thai Restaurant Limerick', 'The story of Bambu, Limerick city centre restaurant serving authentic Indian and Thai cuisine made fresh with halal-certified meat.' ),
+        'gallery'   => array( 'Gallery | Bambu Indian & Thai Restaurant Limerick', 'Photos of Bambu restaurant and food in Limerick city centre: Indian curries, Thai dishes, our dining room and more.' ),
+        'book-a-table' => array( 'Book a Table | Bambu Indian & Thai Restaurant Limerick', "Book a table at Bambu, 28 O'Connell Street, Limerick. Request online in a minute and get an email when your table is confirmed, or call 061 217 661." ),
+        'order-online' => array( 'Order Online | Bambu Takeaway & Delivery Limerick', 'Order Bambu Indian & Thai food online for collection or delivery in Limerick city. Curries, biryani, tandoori, Pad Thai and more.' ),
+    );
+}
+function bambu_seo_key() {
+    if ( is_front_page() ) {
+        return 'home';
+    }
+    if ( is_page() ) {
+        return get_post_field( 'post_name', get_queried_object_id() );
+    }
+    return '';
+}
+function bambu_meta_description() {
+    $map = bambu_seo_map();
+    $key = bambu_seo_key();
+    return isset( $map[ $key ] ) ? $map[ $key ][1] : $map['home'][1];
+}
+add_filter( 'pre_get_document_title', function ( $title ) {
+    $map = bambu_seo_map();
+    $key = bambu_seo_key();
+    return isset( $map[ $key ] ) ? $map[ $key ][0] : $title;
+}, 20 );
+
+function bambu_restaurant_schema() {
+    if ( ! is_front_page() && ! is_page( 'visit' ) ) {
+        return;
+    }
+    $data = array(
+        '@context'            => 'https://schema.org',
+        '@type'               => 'Restaurant',
+        '@id'                 => 'https://bambu.ie/#restaurant',
+        'name'                => 'Bambu Restaurant',
+        'alternateName'       => array( 'Bambu', 'Bambu Indian & Thai Restaurant', 'Bambu Limerick' ),
+        'url'                 => 'https://bambu.ie/',
+        'logo'                => get_template_directory_uri() . '/assets/logo.webp',
+        'image'               => get_template_directory_uri() . '/assets/hero-1.jpg',
+        'email'               => 'info@bambu.ie',
+        'telephone'           => '+353 61 217 661',
+        'servesCuisine'       => array( 'Indian', 'Thai' ),
+        'menu'                => 'https://bambu.ie/menu/',
+        'acceptsReservations' => 'True',
+        'priceRange'          => '€20–30',
+        'hasMap'              => 'https://maps.app.goo.gl/QWcCknw64kSChXoe8',
+        'address'             => array(
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => "28 O'Connell Street",
+            'addressLocality' => 'Limerick',
+            'postalCode'      => 'V94 FH02',
+            'addressCountry'  => 'IE',
+        ),
+        'openingHoursSpecification' => array(
+            array(
+                '@type'     => 'OpeningHoursSpecification',
+                'dayOfWeek' => array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' ),
+                'opens'     => '17:00',
+                'closes'    => '22:45',
+            ),
+            array(
+                '@type'     => 'OpeningHoursSpecification',
+                'dayOfWeek' => 'Sunday',
+                'opens'     => '14:00',
+                'closes'    => '22:00',
+            ),
+        ),
+        'sameAs'              => array(
+            'https://www.facebook.com/bambulimerick/',
+            'https://www.instagram.com/bambu_restaurant_limerick/',
+            'https://www.tiktok.com/@bambu.restaurant',
+            'https://www.tripadvisor.ie/Restaurant_Review-g186621-d2074015-Reviews-Bambu-Limerick_County_Limerick.html',
+        ),
+    );
+    echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+}
+add_action( 'wp_head', 'bambu_restaurant_schema', 5 );
+
+// ─── SEO: site name for Google (helps bambu.ie show as the official Bambu site) ───
+function bambu_website_schema() {
+    if ( ! is_front_page() ) {
+        return;
+    }
+    $data = array(
+        '@context'      => 'https://schema.org',
+        '@type'         => 'WebSite',
+        '@id'           => 'https://bambu.ie/#website',
+        'name'          => 'Bambu Restaurant',
+        'alternateName' => array( 'Bambu', 'Bambu Indian & Thai Restaurant', 'bambu.ie' ),
+        'url'           => 'https://bambu.ie/',
+        'publisher'     => array( '@id' => 'https://bambu.ie/#restaurant' ),
+    );
+    echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+}
+add_action( 'wp_head', 'bambu_website_schema', 4 );

@@ -12,9 +12,10 @@ $t = get_template_directory_uri();
     <footer id="contact" class="site-footer">
  <div class="footer-layout">
   <div class="footer-brand"><a class="logo-container" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Bambu home"><img class="logo-img" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/logo.webp" alt="" width="68" height="68" loading="lazy"><span class="logo-title">Bambu</span></a><p class="footer-tagline">Indian &amp; Thai · Limerick</p></div>
-  <div class="footer-details"><section><h2>Visit us</h2><address>28 O'Connell Street<br>Limerick City, Ireland</address><a href="tel:+35361217661">+353 61 217 661</a><a href="mailto:info@bamburestaurant.ie">info@bamburestaurant.ie</a><a class="footer-direction" href="https://maps.app.goo.gl/QWcCknw64kSChXoe8" target="_blank" rel="noopener">Get Directions ↗</a></section><section><h2>Opening hours</h2><p>Monday–Saturday<br>17:00–22:45</p><p>Sunday<br>14:00–22:00</p></section></div>
+  <div class="footer-details"><section><h2>Visit us</h2><address>28 O'Connell Street<br>Limerick City, Ireland</address><a href="tel:+35361217661">+353 61 217 661</a><a href="mailto:info@bambu.ie">info@bambu.ie</a><a class="footer-direction" href="https://maps.app.goo.gl/QWcCknw64kSChXoe8" target="_blank" rel="noopener">Get Directions ↗</a></section><section><h2>Opening hours</h2><p>Monday–Saturday<br>17:00–22:45</p><p>Sunday<br>14:00–22:00</p></section></div>
   <div class="footer-about"><p>Indian &amp; Thai cooking on the banks of the Shannon — two great traditions, one quiet dining room in Limerick.</p><a href="<?php echo esc_url( home_url( '/visit/' ) ); ?>">Visit &amp; FAQs →</a></div>
  </div>
+ <nav class="footer-pages" aria-label="Bambu pages"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a><a href="<?php echo esc_url( home_url( '/menu/' ) ); ?>">Menu</a><a href="<?php echo esc_url( home_url( '/book-a-table/' ) ); ?>">Book a Table</a><a href="<?php echo esc_url( home_url( '/order-online/' ) ); ?>">Order Online</a><a href="<?php echo esc_url( home_url( '/visit/' ) ); ?>">Visit &amp; FAQs</a><a href="<?php echo esc_url( home_url( '/our-story/' ) ); ?>">Our Story</a><a href="<?php echo esc_url( home_url( '/gallery/' ) ); ?>">Gallery</a></nav>
  <div class="footer-strip"><div class="footer-social"><a href="https://www.instagram.com/bambu_restaurant_limerick/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/bambulimerick" target="_blank" rel="noopener">Facebook</a></div><p>© 2026 Bambu Indian &amp; Thai Restaurant. All rights reserved.</p><p>Designed &amp; Developed by <a href="https://www.cybromarketing.com" target="_blank" rel="noopener">Cybro Marketing</a></p></div>
 </footer>
     <!-- ════════════════════════════ END SITE FOOTER ══════════════════════════════ -->
@@ -35,7 +36,7 @@ $t = get_template_directory_uri();
                 <h2 id="booking-modal-title">Book Now!</h2>
             </div>
 
-            <form id="premium-booking-form" class="premium-form" novalidate>
+            <form id="premium-booking-form" class="premium-form">
                 <div class="premium-form-grid">
 
                     <!-- Date -->
@@ -84,33 +85,36 @@ $t = get_template_directory_uri();
                     <div class="form-group-premium">
                         <label for="booking-name"><span class="label-icon"></span> Name</label>
                         <input type="text" id="booking-name" name="guest_name"
-                               placeholder="Your Name" required class="dark-input">
+                               placeholder="Your Name" autocomplete="name" maxlength="120" required class="dark-input">
                     </div>
 
                     <!-- Phone -->
                     <div class="form-group-premium">
                         <label for="booking-phone"><span class="label-icon"></span> Phone</label>
                         <input type="tel" id="booking-phone" name="guest_phone"
-                               placeholder="Your Phone" required class="dark-input">
+                               placeholder="Your Phone" autocomplete="tel" maxlength="40" required class="dark-input">
                     </div>
 
                     <!-- Email (full width) -->
                     <div class="form-group-premium full-width">
                         <label for="booking-email"><span class="label-icon"></span> Email</label>
                         <input type="email" id="booking-email" name="guest_email"
-                               placeholder="Your Email" required class="dark-input">
+                               placeholder="Your Email" autocomplete="email" maxlength="254" required class="dark-input">
                     </div>
 
                     <!-- Message (full width) -->
                     <div class="form-group-premium full-width">
                         <label for="booking-message"><span class="label-icon"></span> Message</label>
-                        <textarea id="booking-message" name="guest_message" rows="2"
+                        <textarea id="booking-message" name="guest_message" rows="2" maxlength="3000"
                                   placeholder="Special requests or dietary needs..."
                                   class="dark-input"></textarea>
                     </div>
 
                 </div>
-                <button type="submit" class="btn-orange" id="booking-submit-btn">Confirm Reservation</button>
+                <div style="position:absolute;left:-10000px" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <p id="booking-status" role="status" aria-live="polite"></p>
+                <button type="submit" class="btn-orange" id="booking-submit-btn">Request a Table</button>
+                <p>You'll get an email now, and another once Bambu confirms your table.</p>
             </form>
         </div>
     </div>
