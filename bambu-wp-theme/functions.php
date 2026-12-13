@@ -119,7 +119,7 @@ function bambu_seo_map() {
     return array(
         'home'      => array( "Indian & Thai Restaurant Limerick | Bambu, O'Connell St", "Bambu is a halal Indian & Thai restaurant on O'Connell Street, Limerick. Curries, tandoori, biryani & Thai dishes. Dine in, takeaway or delivery. Book online." ),
         'menu'      => array( 'Menu | Indian & Thai Food Limerick – Bambu', 'See the Bambu menu: Indian curries, tandoori, biryani, Pad Thai, green & red curry and vegetarian options. Order takeaway or delivery in Limerick.' ),
-        'visit'     => array( 'Book a Table & Opening Hours | Bambu Limerick', "Book a table at Bambu, 28 O'Connell Street, Limerick V94 FH02. Opening hours, directions, parking and FAQs. Call 061 217 661." ),
+        'visit'     => array( 'Opening Hours, Directions & FAQs | Bambu Limerick', "Bambu opening hours, directions and FAQs for 28 O'Connell Street, Limerick V94 FH02: halal, vegetarian and vegan options, booking and ordering. Call 061 217 661." ),
         'our-story' => array( 'Our Story | Halal Indian & Thai Restaurant Limerick', 'The story of Bambu, Limerick city centre restaurant serving authentic Indian and Thai cuisine made fresh with halal-certified meat.' ),
         'gallery'   => array( 'Gallery | Bambu Indian & Thai Restaurant Limerick', 'Photos of Bambu restaurant and food in Limerick city centre: Indian curries, Thai dishes, our dining room and more.' ),
         'book-a-table' => array( 'Book a Table | Bambu Indian & Thai Restaurant Limerick', "Book a table at Bambu, 28 O'Connell Street, Limerick. Request online in a minute and get an email when your table is confirmed, or call 061 217 661." ),
@@ -281,3 +281,22 @@ function bambu_menu_page_url( $page ) {
     }
     return get_template_directory_uri() . '/assets/menu/menu-' . (int) $page . '.webp';
 }
+
+// Smaller copies of the temporary page 1 (made by WordPress on upload), so
+// phones download a picture close to the size they show.
+function bambu_menu_page_srcset( $page ) {
+    if ( 1 === (int) $page && BAMBU_MEAL_DEAL_PAUSED ) {
+        $base = home_url( '/wp-content/uploads/2026/12/bambu-menu-page-1-until-january' );
+        return $base . '-738x1024.webp 738w, ' . $base . '.webp 1065w';
+    }
+    return '';
+}
+
+// Connect to Google Fonts early so the heading and text fonts arrive sooner.
+add_filter( 'wp_resource_hints', function ( $urls, $relation ) {
+    if ( 'preconnect' === $relation ) {
+        $urls[] = 'https://fonts.googleapis.com';
+        $urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' );
+    }
+    return $urls;
+}, 10, 2 );
