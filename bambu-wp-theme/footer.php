@@ -143,7 +143,7 @@ $t = get_template_directory_uri();
                 <?php for ( $p = 1; $p <= 10; $p++ ) : ?>
                 <div class="menu-page<?php echo ( $p === 1 ) ? ' active' : ''; ?>"
                      data-page="<?php echo $p; ?>">
-                    <img data-src="<?php echo esc_url( $t . '/assets/menu/menu-' . $p . '.webp' ); ?>"
+                    <img data-src="<?php echo esc_url( bambu_menu_page_url( $p ) ); ?>"
                          alt="Menu Page <?php echo $p; ?>"
                          loading="lazy">
                 </div>

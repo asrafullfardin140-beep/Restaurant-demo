@@ -267,3 +267,17 @@ function bambu_breadcrumb_schema() {
     echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'bambu_breadcrumb_schema', 6 );
+
+/**
+ * Menu page images. While the Meal Deal is paused, page 1 shows the
+ * "not available till mid of January" version (Media Library upload).
+ * To bring back the normal page 1, set BAMBU_MEAL_DEAL_PAUSED to false.
+ * The original assets/menu/menu-1.webp is untouched.
+ */
+define( 'BAMBU_MEAL_DEAL_PAUSED', true );
+function bambu_menu_page_url( $page ) {
+    if ( 1 === (int) $page && BAMBU_MEAL_DEAL_PAUSED ) {
+        return home_url( '/wp-content/uploads/2026/12/bambu-menu-page-1-until-january.webp' );
+    }
+    return get_template_directory_uri() . '/assets/menu/menu-' . (int) $page . '.webp';
+}
