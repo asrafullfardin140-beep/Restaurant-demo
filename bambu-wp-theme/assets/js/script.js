@@ -270,9 +270,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // ── Turning pages ───────────────────────────────────────────────────
+        // While a button-started slide is running, ignore the in-between
+        // scroll positions so the page number doesn't flicker back.
+        let sliding = 0, slideTimer;
         const goTo = (n, smooth = true) => {
             n = Math.min(total, Math.max(1, n));
             resetZoom();
+            sliding = n;
+            clearTimeout(slideTimer);
+            slideTimer = setTimeout(() => { sliding = 0; }, 1200);
             const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             menuStrip.scrollTo({ left: (n - 1) * menuStrip.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'instant' });
             if (n !== current) { current = n; updateUi(); }
@@ -280,12 +286,18 @@ document.addEventListener('DOMContentLoaded', () => {
         let scrollTimer;
         menuStrip.addEventListener('scroll', () => {
             if (zoomed) return;
+            if (sliding) {
+                if (Math.abs(menuStrip.scrollLeft - (sliding - 1) * menuStrip.clientWidth) < 2) sliding = 0;
+                return;
+            }
             const n = Math.round(menuStrip.scrollLeft / Math.max(1, menuStrip.clientWidth)) + 1;
             if (n !== current) { current = Math.min(total, Math.max(1, n)); updateUi(); }
             clearTimeout(scrollTimer);
             scrollTimer = setTimeout(hideHint, 150);
         }, { passive: true });
         window.addEventListener('resize', () => { if (isOpen) { resetZoom(); goTo(current, false); } });
+        // A finger on the strip always takes over from a button-started slide.
+        menuStrip.addEventListener('touchstart', () => { sliding = 0; }, { passive: true });
 
         // ── Gestures ────────────────────────────────────────────────────────
         let lastTap = { time: 0, x: 0, y: 0 };
