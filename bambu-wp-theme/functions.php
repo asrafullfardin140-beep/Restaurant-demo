@@ -235,3 +235,35 @@ add_filter( 'wp_robots', function ( $robots ) {
     }
     return $robots;
 } );
+
+/**
+ * BreadcrumbList schema (Home › Page) on every main page, so Google
+ * reads the site structure clearly.
+ */
+function bambu_breadcrumb_schema() {
+    if ( is_front_page() || ! is_page() ) {
+        return;
+    }
+    $names = array(
+        'menu'         => 'Menu',
+        'visit'        => 'Visit & FAQs',
+        'our-story'    => 'Our Story',
+        'gallery'      => 'Gallery',
+        'book-a-table' => 'Book a Table',
+        'order-online' => 'Order Online',
+    );
+    $key = bambu_seo_key();
+    if ( ! isset( $names[ $key ] ) ) {
+        return;
+    }
+    $data = array(
+        '@context'        => 'https://schema.org',
+        '@type'           => 'BreadcrumbList',
+        'itemListElement' => array(
+            array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Bambu', 'item' => home_url( '/' ) ),
+            array( '@type' => 'ListItem', 'position' => 2, 'name' => $names[ $key ], 'item' => get_permalink() ),
+        ),
+    );
+    echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+}
+add_action( 'wp_head', 'bambu_breadcrumb_schema', 6 );
