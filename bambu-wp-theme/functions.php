@@ -215,3 +215,23 @@ function bambu_website_schema() {
     echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'bambu_website_schema', 4 );
+
+/**
+ * Keep only the real restaurant pages in the sitemap and in Google.
+ * The default post, author archive and category archives are hidden
+ * (noindex + left out of wp-sitemap.xml); nothing is deleted.
+ */
+add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
+    return in_array( $name, array( 'users', 'taxonomies' ), true ) ? false : $provider;
+}, 10, 2 );
+add_filter( 'wp_sitemaps_post_types', function ( $post_types ) {
+    unset( $post_types['post'] );
+    return $post_types;
+} );
+add_filter( 'wp_robots', function ( $robots ) {
+    if ( is_author() || is_category() || is_tag() || is_date() || is_singular( 'post' ) ) {
+        $robots['noindex'] = true;
+        $robots['follow']  = true;
+    }
+    return $robots;
+} );
