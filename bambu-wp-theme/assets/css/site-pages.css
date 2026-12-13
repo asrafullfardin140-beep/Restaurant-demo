@@ -164,3 +164,99 @@ html{scroll-padding-top:calc(var(--header-h,72px) + 64px)}
  .text-menu-grid article{padding:20px 16px}
  .text-menu-grid h3{font-size:1.45rem}
 }
+
+/* ═══ Phase 2: one premium design system ═══
+   Fonts: Playfair Display for headings, Jost for text, labels and buttons.
+   Colours: near-black, gold and cream only. Buttons: sharp 2px corners;
+   only small filter chips and icon buttons are round. */
+:root{
+ --font-body:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --bg-dark:#0f0d0c;--surface:#16120f;--surface-2:#1c1814;
+ --gold:#dfbb8b;--gold-soft:#ceaa7b;--gold-hover:#f0d3ac;--ink:#171310;
+ --cream:#f5ede1;--text-main:#f5ede1;--text-muted:#b3a99c;--line:#ceaa7b33;
+ --accent-gold:#ceaa7b;
+ --radius:2px;
+ --shadow-photo:0 24px 48px -24px #000e;
+ --label-size:.72rem;--label-spacing:.2em;
+}
+body{font-size:16.5px;line-height:1.7;letter-spacing:.005em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,h5{letter-spacing:-.01em;line-height:1.12}
+.page-intro h1,.home-introduction h2,.home-gallery h2{font-size:clamp(2.6rem,6vw,4.75rem)}
+.page-section h2,.editorial-split h2,.home-cuisine h2{font-size:clamp(2rem,4vw,3.1rem)}
+.content-grid h3{font-size:1.55rem}
+.section-label,.page-intro .section-label,.home-introduction .section-label,.home-gallery .section-label{font-family:var(--font-body);font-size:var(--label-size);letter-spacing:var(--label-spacing);font-weight:500;text-transform:uppercase;color:var(--gold-soft)}
+.page-section p,.editorial-split p,.content-grid p,.page-intro>p:last-child,.home-introduction>p:not(.section-label),.home-cuisine p{color:var(--text-muted)}
+::selection{background:#dfbb8b55;color:var(--cream)}
+
+/* Buttons — primary (gold), secondary (gold outline), text link */
+.btn-solid,.content-page a.menu-open-btn,.mobile-book-btn,.btn-orange,.navbar .nav-links .desktop-book,.navbar .nav-links .desktop-order{font-family:var(--font-body);border-radius:var(--radius)}
+.btn-solid{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 32px;font-size:.78rem;font-weight:600;letter-spacing:.18em;background:transparent;border:1px solid var(--gold-soft);color:var(--cream);transition:background-color .25s ease,border-color .25s ease,color .25s ease,box-shadow .25s ease}
+.btn-solid:hover,.btn-solid:focus-visible{background:#dfbb8b14;border-color:var(--gold);color:var(--cream);transform:none}
+.btn-solid.btn-book,.btn-solid.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);box-shadow:0 6px 24px -10px #dfbb8b99}
+.btn-solid.btn-book:hover,.btn-solid.btn-book:focus-visible,.btn-solid.primary:hover{background:var(--gold-hover);border-color:var(--gold-hover);color:var(--ink)}
+/* Home hero: Book is the main action, Order and Call are outlined */
+.hero-buttons{gap:14px}
+.hero-buttons .btn-solid{width:100%;min-height:52px;font-weight:600;box-shadow:none}
+.hero-buttons .btn-solid:not(.btn-book){background:#0f0d0c66;border-color:#f5ede1aa;color:var(--cream);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero-buttons .btn-solid:not(.btn-book):hover,.hero-buttons .btn-solid:not(.btn-book):focus-visible{background:#0f0d0ca6;border-color:var(--gold);color:var(--cream);box-shadow:none}
+.hero-buttons .btn-solid.btn-book{background:var(--gold);border-color:var(--gold);color:var(--ink);box-shadow:0 8px 28px -10px #dfbb8bb3}
+.hero-buttons .btn-solid.btn-book:hover,.hero-buttons .btn-solid.btn-book:focus-visible{background:var(--gold-hover);border-color:var(--gold-hover)}
+@media(max-width:768px){.hero-buttons{max-width:300px}.hero-buttons .btn-solid{width:100%!important;letter-spacing:.16em}}
+.btn-text{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding-bottom:0;font-family:var(--font-body);font-size:var(--label-size);letter-spacing:var(--label-spacing);font-weight:500;color:var(--cream);transition:color .25s ease}
+.btn-text::after{bottom:8px;transform-origin:left;transition:transform .3s ease,background-color .25s ease}
+.btn-text:hover{color:var(--gold)}
+.btn-text:hover::after{background-color:var(--gold);transform:scaleX(.6)}
+.navbar .nav-links .desktop-order{border-color:var(--gold-soft);color:var(--cream)}
+.navbar .nav-links .desktop-order:hover{background:#dfbb8b14;color:var(--cream)}
+.navbar .nav-links .desktop-book{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.navbar .nav-links a{font-family:var(--font-body);font-size:.74rem;letter-spacing:.16em}
+.mobile-book-btn{letter-spacing:.16em}
+.mobile-action-bar .mab-item{border-radius:4px;font-family:var(--font-body)}
+.mobile-action-bar .mab-item.mab-book{border-radius:var(--radius)}
+.menu-modal .menu-nav-btn{font-family:var(--font-body)}
+@media(min-width:769px){.menu-modal .menu-nav-btn{border-radius:var(--radius)}}
+
+/* Booking form — gold instead of orange, larger fields, phone-sized sheet */
+.modal-content.dark-theme{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:2.75rem 2.5rem 2.25rem;max-width:480px;box-shadow:0 40px 80px -20px #000}
+.modal-header{margin-bottom:2rem}
+.modal-header h2{font-size:clamp(1.9rem,6vw,2.4rem);color:var(--cream)}
+.modal-logo img{width:64px;height:64px;border-color:var(--line)}
+.modal-divider .ornament{width:48px;height:1px;background:var(--gold-soft)}
+.close-modal{display:flex;align-items:center;justify-content:center;width:44px;height:44px;right:12px;top:12px;border-radius:50%;color:#b3a99c;font-weight:300;font-size:30px;line-height:1}
+.close-modal:hover{color:var(--gold);background:#dfbb8b14}
+.premium-form label{font-family:var(--font-body);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#cbbfb0;font-weight:500}
+.premium-form .label-icon{width:6px;height:6px;border:1px solid var(--gold);margin-right:10px}
+.dark-input{min-height:52px;padding:.85rem 1rem;background-color:var(--surface-2);border:1px solid #ceaa7b2e;border-radius:var(--radius);color:var(--cream);font-family:var(--font-body);font-size:16px;color-scheme:dark;transition:border-color .2s ease,box-shadow .2s ease}
+.dark-input::placeholder{color:#8a8178}
+.dark-input:hover{border-color:#ceaa7b66}
+.dark-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #dfbb8b26}
+textarea.dark-input{min-height:88px;resize:vertical}
+.btn-orange{min-height:54px;margin-top:1.5rem;background:var(--gold);color:var(--ink);font-size:.8rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;box-shadow:0 8px 28px -12px #dfbb8bb3;transition:background-color .25s ease}
+.btn-orange:hover,.btn-orange:focus-visible{background:var(--gold-hover)}
+.btn-orange:disabled{opacity:.6;cursor:wait}
+#premium-booking-form>p:last-child{margin-top:14px;text-align:center;font-size:.85rem;color:var(--text-muted)}
+#booking-status:not(:empty){margin-top:12px;padding:10px 14px;border-left:2px solid var(--gold);background:#dfbb8b12;color:var(--cream);font-size:.9rem}
+@media(max-width:600px){
+ .modal.show{align-items:flex-end}
+ .modal-content.dark-theme{width:100%;max-width:none;margin:0;max-height:100dvh;overflow-y:auto;padding:2.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));border-left:0;border-right:0;border-bottom:0}
+ .premium-form-grid{gap:14px}
+ .modal-header{margin-bottom:1.5rem}
+ .modal-logo img{width:52px;height:52px}
+}
+
+/* Spacing and photos */
+.page-section,.editorial-split,.visit-cards,.home-cuisine,.home-gallery{padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,7vw,96px)}
+.home-introduction{padding-top:clamp(64px,9vw,120px);padding-bottom:clamp(64px,9vw,120px)}
+.home-cuisine img,.editorial-split img,.home-gallery img,.story-image img,.dishes-images img{border-radius:var(--radius);box-shadow:var(--shadow-photo)}
+.home-cuisine>a img{transition:transform .6s ease,filter .6s ease}
+.home-cuisine>a{display:block;overflow:visible}
+.home-cuisine>a:hover img{filter:brightness(1.06)}
+.content-grid article{background:var(--surface);border-top:1px solid #ceaa7b55;border-radius:var(--radius)}
+.menu-preview{border-radius:var(--radius);box-shadow:var(--shadow-photo);overflow:hidden}
+.menu-preview span{font-family:var(--font-body);font-size:var(--label-size);letter-spacing:var(--label-spacing);text-transform:uppercase}
+.faq-list summary{font-size:1.1rem;min-height:44px}
+@media(prefers-reduced-motion:reduce){.btn-solid,.btn-text,.btn-text::after,.dark-input,.btn-orange,.home-cuisine>a img{transition:none}}
+
+/* Hero video control: small and out of the way; the scroll hint is hidden on phones */
+.hero-video-toggle{border-radius:var(--radius);font-family:var(--font-body);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;background:#0f0d0c99;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media(max-width:768px){.hero-video-toggle{max-width:none;bottom:14px;right:12px;padding:8px 12px}.scroll-indicator{display:none}}

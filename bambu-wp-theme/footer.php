@@ -33,7 +33,7 @@ $t = get_template_directory_uri();
                 <div class="modal-divider">
                     <span class="ornament"></span>
                 </div>
-                <h2 id="booking-modal-title">Book Now!</h2>
+                <h2 id="booking-modal-title">Reserve a <em>table</em></h2>
             </div>
 
             <form id="premium-booking-form" class="premium-form">

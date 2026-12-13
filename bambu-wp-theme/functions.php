@@ -24,10 +24,10 @@ add_action( 'after_setup_theme', 'bambu_theme_setup' );
 // ─── Enqueue Scripts & Styles ────────────────────────────────────────────────
 function bambu_enqueue_scripts() {
 
-    // 1. Google Fonts — Playfair Display + Inter
+    // 1. Google Fonts — Playfair Display (headings) + Jost (text, labels, buttons)
     wp_enqueue_style(
         'bambu-google-fonts',
-        'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap',
+        'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap',
         [],
         null
     );
