@@ -30,25 +30,6 @@
        navbar.classList.toggle('show-mobile-actions', !entry.isIntersecting && entry.boundingClientRect.bottom < 110);
      }, {rootMargin:'-110px 0px 0px 0px', threshold:0}).observe(heroActions);
    }
-   const counter = document.querySelector('.menu-page-counter');
-   if (counter) {
-     const controls = document.createElement('div');
-     controls.className = 'menu-counter-controls';
-     counter.before(controls);
-     controls.append(counter);
-     for (const [direction, label, symbol] of [['prev','Previous menu page','‹'],['next','Next menu page','›']]) {
-       const original = document.getElementById('menu-' + direction);
-       if (!original) continue;
-       const button = document.createElement('button');
-       button.type = 'button'; button.className = 'menu-side-arrow menu-side-' + direction;
-       button.setAttribute('aria-label', label); button.textContent = symbol;
-       const sync = () => { button.disabled = original.disabled; };
-       sync(); new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['disabled']});
-       button.addEventListener('click', () => original.click());
-       if (direction === 'prev') controls.prepend(button); else controls.append(button);
-     }
-   }
-
    const video = document.querySelector('.hero-video');
    const control = document.querySelector('.hero-video-toggle');
    if (video && control) {
@@ -96,6 +77,23 @@
      if (document.readyState === 'complete') start(); else window.addEventListener('load', start, {once:true});
    }
 
+   if (navbar) {
+     const root = document.documentElement;
+     const solid = () => {
+       navbar.classList.toggle('is-scrolled', window.scrollY > 8);
+       root.style.setProperty('--header-h', navbar.offsetHeight + 'px');
+     };
+     solid(); window.addEventListener('scroll', solid, {passive:true}); window.addEventListener('resize', solid);
+   }
+   // On the home page the hero already shows Book / Order / Call, so the
+   // phone action bar waits until those buttons scroll out of view.
+   const bar = document.querySelector('.mobile-action-bar');
+   if (bar && heroActions && 'IntersectionObserver' in window) {
+     bar.classList.add('is-waiting');
+     new IntersectionObserver(([entry]) => {
+       bar.classList.toggle('is-waiting', entry.isIntersecting || entry.boundingClientRect.top > innerHeight);
+     }, {threshold:0}).observe(heroActions);
+   }
    const toggle = document.querySelector('.menu-toggle'), menu = document.querySelector('.mobile-nav-menu');
    if(toggle && menu) {
      toggle.setAttribute('aria-controls','mobile-nav-menu');

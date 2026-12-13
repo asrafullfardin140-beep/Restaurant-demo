@@ -121,51 +121,79 @@ $t = get_template_directory_uri();
     <!-- ═════════════════════════ END BOOKING MODAL ═══════════════════════════════ -->
 
 
+    <!-- Phone-only quick actions, always in reach of the thumb. -->
+    <nav class="mobile-action-bar" aria-label="Quick actions">
+        <a class="mab-item" href="<?php echo esc_url( home_url( '/menu/' ) ); ?>" data-open-menu>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg>
+            <span>Menu</span>
+        </a>
+        <a class="mab-item" href="https://food-hub.ie/limerick/bambu-restaurant/4204725/ordernow" target="_blank" rel="noopener">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+            <span>Order</span>
+        </a>
+        <a class="mab-item" href="tel:+35361217661">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Call</span>
+        </a>
+        <a class="mab-item mab-book btn-book" href="<?php echo esc_url( home_url( '/book-a-table/' ) ); ?>">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Book a table</span>
+        </a>
+    </nav>
+
     <!-- ══════════════════════════ MENU VIEWER MODAL ══════════════════════════════ -->
-    <div id="menu-modal" class="menu-modal" role="dialog" aria-modal="true" aria-label="Bambu Restaurant Menu">
+    <?php
+    // Each button jumps to the first menu page of that section.
+    $bambu_menu_sections = array(
+        1  => 'Set menus',
+        2  => 'Starters',
+        3  => 'Thai',
+        5  => 'Indian curries',
+        6  => 'Chef&rsquo;s &amp; tandoori',
+        7  => 'Biryani &amp; veg',
+        8  => 'Naan &amp; rice',
+        9  => 'Wine',
+        10 => 'Desserts',
+    );
+    ?>
+    <div id="menu-modal" class="menu-modal" role="dialog" aria-modal="true" aria-label="Bambu menu">
         <div class="menu-modal-overlay"></div>
         <div class="menu-modal-container">
 
-            <!-- Menu header -->
             <div class="menu-modal-header">
                 <div class="menu-modal-title">
                     <span class="menu-label">BAMBU</span>
                     <span class="menu-subtitle">OUR MENU</span>
                 </div>
-                <div class="menu-page-counter">
-                    <span id="menu-current-page">1</span> / 10
-                </div>
-                <button class="menu-close-btn" id="menu-close-btn" aria-label="Close menu">&times;</button>
+                <button type="button" class="menu-close-btn" id="menu-close-btn" aria-label="Close menu">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
             </div>
 
-            <!-- Menu pages -->
+            <nav class="menu-sections" aria-label="Menu sections">
+                <?php foreach ( $bambu_menu_sections as $section_page => $section_label ) : ?>
+                <button type="button" class="menu-section-btn" data-page="<?php echo (int) $section_page; ?>"><?php echo $section_label; ?></button>
+                <?php endforeach; ?>
+            </nav>
+
             <div class="menu-pages-wrapper" id="menu-pages-wrapper">
                 <?php for ( $p = 1; $p <= 10; $p++ ) : ?>
-                <div class="menu-page<?php echo ( $p === 1 ) ? ' active' : ''; ?>"
-                     data-page="<?php echo $p; ?>">
+                <div class="menu-page" data-page="<?php echo $p; ?>" role="group" aria-roledescription="page" aria-label="Page <?php echo $p; ?> of 10">
                     <img data-src="<?php echo esc_url( bambu_menu_page_url( $p ) ); ?>"
-                         alt="Menu Page <?php echo $p; ?>"
-                         loading="lazy">
+                         alt="Bambu menu, page <?php echo $p; ?> of 10" width="1065" height="1477" decoding="async" draggable="false">
                 </div>
                 <?php endfor; ?>
             </div>
 
-            <!-- Menu footer navigation -->
+            <p class="menu-hint" id="menu-hint">Swipe for the next page &middot; double-tap or pinch to zoom</p>
+
             <div class="menu-modal-footer">
-                <button class="menu-nav-btn" id="menu-prev" disabled aria-label="Previous page">
-                    &#8592; PREV
+                <button type="button" class="menu-nav-btn" id="menu-prev" aria-label="Previous page">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Prev</span>
                 </button>
-                <div class="menu-thumbnails" role="tablist" aria-label="Menu page navigation">
-                    <?php for ( $p = 1; $p <= 10; $p++ ) : ?>
-                    <span class="menu-thumb-dot<?php echo ( $p === 1 ) ? ' active' : ''; ?>"
-                          data-page="<?php echo $p; ?>"
-                          role="tab"
-                          aria-label="Page <?php echo $p; ?>"
-                          tabindex="0"></span>
-                    <?php endfor; ?>
-                </div>
-                <button class="menu-nav-btn" id="menu-next" aria-label="Next page">
-                    NEXT &#8594;
+                <p class="menu-page-counter" aria-live="polite">Page <span id="menu-current-page">1</span> of 10</p>
+                <button type="button" class="menu-nav-btn" id="menu-next" aria-label="Next page">
+                    <span>Next</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
                 </button>
             </div>
 

@@ -37,7 +37,7 @@ function bambu_enqueue_scripts() {
         'bambu-main-style',
         get_template_directory_uri() . '/assets/css/bambu.css',
         [ 'bambu-google-fonts' ],
-        '1.0'
+        filemtime( get_template_directory() . '/assets/css/bambu.css' )
     );
 
     // Gallery page styles are kept separate so the homepage stays lean.
