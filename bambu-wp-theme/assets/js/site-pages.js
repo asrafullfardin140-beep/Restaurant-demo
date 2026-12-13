@@ -35,7 +35,9 @@
    if (video && control) {
      const viewport = matchMedia('(max-width: 768px)');
      const motion = matchMedia('(prefers-reduced-motion: reduce)');
-     let wanted = !motion.matches && !navigator.connection?.saveData;
+     // Very slow connections (2G) or Data Saver keep the still picture instead of the video.
+     const slowNet = () => /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
+     let wanted = !motion.matches && !navigator.connection?.saveData && !slowNet();
      let visible = true;
      // Wait until the page has fully loaded, then a moment more, so the 4 MB video
      // never competes with the first paint (poster image shows until then).
@@ -67,7 +69,7 @@
        if (selected) { video.pause(); video.removeAttribute('src'); video.load(); selected = ''; video.classList.remove('is-playing'); }
        sync();
      });
-     motion.addEventListener('change', () => { wanted = !motion.matches && !navigator.connection?.saveData; sync(); });
+     motion.addEventListener('change', () => { wanted = !motion.matches && !navigator.connection?.saveData && !slowNet(); sync(); });
      document.addEventListener('visibilitychange', sync);
      if ('IntersectionObserver' in window) {
        new IntersectionObserver(entries => { visible = entries[0].isIntersecting; sync(); }, {threshold:0})

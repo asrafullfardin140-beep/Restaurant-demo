@@ -21,7 +21,7 @@ $t = get_template_directory_uri();
                     <img class="hero-video-poster" src="<?php echo esc_url( $t ); ?>/assets/video/hero-cover-2026-10.webp" alt="" fetchpriority="high">
                 </picture>
                 <video class="hero-video" muted loop playsinline preload="none" tabindex="-1"
-                    data-mobile="<?php echo esc_url( $t ); ?>/assets/video/hero-cover-2026-10.mp4"
+                    data-mobile="<?php echo esc_url( home_url( '/wp-content/uploads/2026/12/bambu-hero-mobile-2026-12.mp4' ) ); ?>"
                     data-desktop="<?php echo esc_url( $t ); ?>/assets/video/hero-cover-2026-10.mp4"></video>
             </div>
             <button class="hero-video-toggle" type="button" hidden>Play background video</button>
