@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    { "source": "/index.html", "destination": "https://bambu.ie/", "permanent": true },
+    { "source": "/menu.html", "destination": "https://bambu.ie/menu/", "permanent": true },
+    { "source": "/menu", "destination": "https://bambu.ie/menu/", "permanent": true },
+    { "source": "/our-story.html", "destination": "https://bambu.ie/our-story/", "permanent": true },
+    { "source": "/our-story", "destination": "https://bambu.ie/our-story/", "permanent": true },
+    { "source": "/visit.html", "destination": "https://bambu.ie/visit/", "permanent": true },
+    { "source": "/visit", "destination": "https://bambu.ie/visit/", "permanent": true },
+    { "source": "/gallery.html", "destination": "https://bambu.ie/gallery/", "permanent": true },
+    { "source": "/gallery", "destination": "https://bambu.ie/gallery/", "permanent": true },
+    { "source": "/((?!feedback(?:/|$)|feedback/index\\.html$|assets/css/feedback\\.css$|assets/js/feedback\\.js$|assets/logo\\.webp$).*)", "destination": "https://bambu.ie/", "permanent": true }
+  ]
+}
