@@ -26,7 +26,7 @@ endif;
 
             <?php while ( have_posts() ) : the_post(); ?>
                 <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-                    <h1 style="font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 1.5rem; color: #f9f6ef;">
+                    <h1 style="font-family: var(--font-heading); font-size: 2.5rem; margin-bottom: 1.5rem; color: #f9f6ef;">
                         <?php the_title(); ?>
                     </h1>
                     <div style="color: #9e958d; font-weight: 300; line-height: 1.8;">
@@ -38,7 +38,7 @@ endif;
         <?php else : ?>
 
             <div style="text-align: center; padding: 4rem 0;">
-                <h1 style="font-family: 'Playfair Display', serif; color: #f9f6ef;">Nothing Found</h1>
+                <h1 style="font-family: var(--font-heading); color: #f9f6ef;">Nothing Found</h1>
                 <p style="color: #9e958d; margin-top: 1rem;">
                     <a href="<?php echo esc_url( home_url( '/' ) ); ?>"
                        style="color: #ceaa7b;">Return to Homepage &rarr;</a>

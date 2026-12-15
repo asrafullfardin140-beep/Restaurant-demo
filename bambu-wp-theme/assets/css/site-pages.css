@@ -166,7 +166,7 @@ html{scroll-padding-top:calc(var(--header-h,72px) + 64px)}
 }
 
 /* ═══ Phase 2: one premium design system ═══
-   Fonts: Playfair Display for headings, Jost for text, labels and buttons.
+   Fonts: Cormorant Garamond for headings, Jost for text, labels and buttons.
    Colours: near-black, gold and cream only. Buttons: sharp 2px corners;
    only small filter chips and icon buttons are round. */
 :root{
@@ -180,7 +180,7 @@ html{scroll-padding-top:calc(var(--header-h,72px) + 64px)}
  --label-size:.72rem;--label-spacing:.2em;
 }
 body{font-size:16.5px;line-height:1.7;letter-spacing:.005em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
-h1,h2,h3,h4,h5{letter-spacing:-.01em;line-height:1.12}
+h1,h2,h3,h4,h5{letter-spacing:0;line-height:1.1}
 .page-intro h1,.home-introduction h2,.home-gallery h2{font-size:clamp(2.6rem,6vw,4.75rem)}
 .page-section h2,.editorial-split h2,.home-cuisine h2{font-size:clamp(2rem,4vw,3.1rem)}
 .content-grid h3{font-size:1.55rem}
@@ -264,3 +264,8 @@ textarea.dark-input{min-height:88px;resize:vertical}
 /* Footer phone and email: full-height tap targets */
 .site-footer .footer-details a{display:flex;align-items:center;min-height:44px}
 .site-footer .footer-strip p a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ceaa7b99}
+
+/* Fonts everywhere: form controls and buttons use the site font, not the browser default */
+button,input,select,textarea,optgroup{font-family:inherit}
+input::placeholder,textarea::placeholder{font-family:inherit}
+.gallery-arrow,.gallery-lightbox-nav,.gallery-lightbox-close{display:inline-flex;align-items:center;justify-content:center}
