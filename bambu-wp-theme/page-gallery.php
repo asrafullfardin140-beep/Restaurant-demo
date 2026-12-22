@@ -112,8 +112,8 @@ $t = get_template_directory_uri();
 
                 <div class="gallery-controls">
                     <div class="gallery-arrows">
-                        <button class="gallery-arrow" id="gallery-prev" type="button" aria-label="Previous gallery panel" disabled>&larr;</button>
-                        <button class="gallery-arrow" id="gallery-next" type="button" aria-label="Next gallery panel">&rarr;</button>
+                        <button class="gallery-arrow" id="gallery-prev" type="button" aria-label="Previous gallery panel" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                        <button class="gallery-arrow" id="gallery-next" type="button" aria-label="Next gallery panel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
                     </div>
                     <div class="gallery-progress" aria-hidden="true"><span id="gallery-progress-bar"></span></div>
                     <p class="gallery-counter" aria-live="polite"><span id="gallery-current">01</span> / <span id="gallery-total">04</span></p>
@@ -125,8 +125,9 @@ $t = get_template_directory_uri();
             <p class="section-label">Your table is waiting</p>
             <h2 id="gallery-cta-title">Come and experience<br><em>Bambu for yourself.</em></h2>
             <div class="gallery-cta-actions">
-                <a href="#" class="btn-solid btn-plain btn-book">BOOK A TABLE</a>
-                <a href="https://bambulimerick.ie/order-now" target="_blank" rel="noopener" class="btn-text">Order online &rarr;</a>
+                <a href="<?php echo esc_url( home_url( '/book-a-table/' ) ); ?>" class="btn-solid btn-plain btn-book">BOOK A TABLE</a>
+                <a href="<?php echo esc_url( home_url( '/order-online/' ) ); ?>" class="btn-text">Order online &rarr;</a>
+                <a href="https://maps.app.goo.gl/QWcCknw64kSChXoe8" target="_blank" rel="noopener" class="btn-text">Get Directions &rarr;</a>
             </div>
         </section>
     </main>
@@ -134,13 +135,13 @@ $t = get_template_directory_uri();
     <div class="gallery-lightbox" id="gallery-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
         <div class="gallery-lightbox-backdrop" data-lightbox-close></div>
         <div class="gallery-lightbox-shell">
-            <button class="gallery-lightbox-close" type="button" aria-label="Close image viewer" data-lightbox-close>&times;</button>
-            <button class="gallery-lightbox-nav gallery-lightbox-prev" type="button" aria-label="Previous image">&larr;</button>
+            <button class="gallery-lightbox-close" type="button" aria-label="Close image viewer" data-lightbox-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <button class="gallery-lightbox-nav gallery-lightbox-prev" type="button" aria-label="Previous image"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
             <figure>
                 <img id="lightbox-image" src="<?php echo esc_url( $t ); ?>/assets/dish-img-1.webp" alt="">
                 <figcaption id="lightbox-caption"></figcaption>
             </figure>
-            <button class="gallery-lightbox-nav gallery-lightbox-next" type="button" aria-label="Next image">&rarr;</button>
+            <button class="gallery-lightbox-nav gallery-lightbox-next" type="button" aria-label="Next image"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
     </div>
 

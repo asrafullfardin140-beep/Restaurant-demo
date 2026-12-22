@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (dateInput && timeSelect) {
         // Prevent past dates
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
         dateInput.min = today;
 
         dateInput.addEventListener('change', function() {
@@ -125,87 +125,42 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ============================================================
-    // EMAILJS SETUP — Replace the 3 values below after signup
-    // Step 1: Go to https://www.emailjs.com and create a free account
-    // Step 2: Add Gmail service → copy "Service ID" → paste below
-    // Step 3: Create email template → copy "Template ID" → paste below
-    // Step 4: Go to Account → copy "Public Key" → paste below
-    // ============================================================
-    const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // e.g. 'service_abc123'
-    const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // e.g. 'template_xyz789'
-    const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';    // e.g. 'aBcDeFgHiJkLmNoP'
-
-    if (typeof emailjs !== 'undefined') {
-        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-    }
-
-    // Handle form submission — sends email to bamburestaurant2012@gmail.com
     const form = document.getElementById('premium-booking-form');
     if (form) {
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const submitBtn = form.querySelector('button[type="submit"]');
-            const date    = document.getElementById('booking-date')?.value || '';
-            const time    = document.getElementById('booking-time')?.value || '';
-            const guests  = document.getElementById('booking-guests')?.value || '';
-            const name    = form.querySelector('[name="guest_name"]')?.value || '';
-            const phone   = form.querySelector('[name="guest_phone"]')?.value || '';
-            const email   = form.querySelector('[name="guest_email"]')?.value || '';
-            const message = form.querySelector('[name="guest_message"]')?.value || '';
-
-            if (!time) {
-                alert('Please select a date first to see available times.');
-                return;
-            }
-
-            submitBtn.innerHTML = 'SENDING...';
-            submitBtn.disabled = true;
-
-            const templateParams = {
-                to_email:     'bamburestaurant2012@gmail.com',
-                guest_name:   name,
-                guest_email:  email,
-                guest_phone:  phone,
-                booking_date: date,
-                booking_time: time,
-                guests:       guests,
-                message:      message || 'None',
-            };
-
-            // If EmailJS is not configured yet, fall back to WhatsApp
-            if (EMAILJS_SERVICE_ID === 'YOUR_SERVICE_ID') {
-                const waText = encodeURIComponent(
-                    `🍽️ *New Table Reservation — Bambu Restaurant*\n\n` +
-                    `👤 Name: ${name}\n📅 Date: ${date}\n🕐 Time: ${time}\n` +
-                    `👥 Guests: ${guests}\n📞 Phone: ${phone}\n📧 Email: ${email}\n` +
-                    `💬 Notes: ${message || 'None'}`
-                );
-                window.open(`https://wa.me/35361217661?text=${waText}`, '_blank');
-                submitBtn.innerHTML = 'Confirm Reservation';
-                submitBtn.disabled = false;
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!form.reportValidity()) return;
+            const button = form.querySelector('[type="submit"]');
+            const status = document.getElementById('booking-status');
+            button.disabled = true;
+            button.textContent = 'Sending request…';
+            status.textContent = '';
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 45000);
+            try {
+                const endpoint = window.bambuBooking?.ajaxUrl;
+                if (!endpoint) throw new Error('Booking is unavailable. Please call +353 61 217 661.');
+                const tokenResponse = await fetch(endpoint + '?action=bambu_booking_token', {credentials:'same-origin',cache:'no-store',signal:controller.signal});
+                const token = await tokenResponse.json();
+                if (!token.success) throw new Error('Could not start booking. Please retry.');
+                const data = new FormData(form);
+                data.set('action','bambu_booking');
+                data.set('nonce',token.data.nonce);
+                const response = await fetch(endpoint, {method:'POST',credentials:'same-origin',body:data,signal:controller.signal});
+                const result = await response.json();
+                if (!result.success) throw new Error(result.data?.message || 'Could not send your request. Please retry or call us.');
+                status.textContent = result.data.message;
                 form.reset();
                 document.getElementById('booking-time').innerHTML = '<option value="" disabled selected>Select a Date First</option>';
-                modal.classList.remove('show');
-                return;
+            } catch(error) {
+                status.textContent = error.name === 'AbortError'
+                    ? 'We could not verify delivery. Please call +353 61 217 661 before submitting again.'
+                    : (error.message || 'Connection problem. Please call +353 61 217 661.');
+            } finally {
+                clearTimeout(timeout);
+                button.disabled = false;
+                button.textContent = 'Request a Table';
             }
-
-            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
-                .then(() => {
-                    submitBtn.innerHTML = 'Confirm Reservation';
-                    submitBtn.disabled = false;
-                    form.reset();
-                    document.getElementById('booking-time').innerHTML = '<option value="" disabled selected>Select a Date First</option>';
-                    modal.classList.remove('show');
-                    alert('✅ Reservation sent! Bambu Restaurant will confirm shortly.');
-                })
-                .catch((err) => {
-                    console.error('EmailJS error:', err);
-                    submitBtn.innerHTML = 'Confirm Reservation';
-                    submitBtn.disabled = false;
-                    alert('❌ Could not send email. Please call us directly: +353 61 217 661');
-                });
         });
     }
 
@@ -226,80 +181,251 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ===== MENU VIEWER MODAL =====
+    // Pages sit side by side in a scroll-snap strip, so a finger swipe moves
+    // between them natively. Double-tap or pinch zooms a page; while zoomed,
+    // one finger pans around the page instead of turning it.
     const menuModal = document.getElementById('menu-modal');
-    const menuCloseBtn = document.getElementById('menu-close-btn');
-    const menuPrevBtn = document.getElementById('menu-prev');
-    const menuNextBtn = document.getElementById('menu-next');
-    const menuCurrentPageEl = document.getElementById('menu-current-page');
-    const menuPages = document.querySelectorAll('.menu-page');
-    const menuDots = document.querySelectorAll('.menu-thumb-dot');
-    let currentMenuPage = 1;
-    const totalMenuPages = 10;
+    const menuStrip = document.getElementById('menu-pages-wrapper');
+    if (menuModal && menuStrip) {
+        const pages = Array.from(menuStrip.querySelectorAll('.menu-page'));
+        const total = pages.length;
+        const closeBtn = document.getElementById('menu-close-btn');
+        const prevBtn = document.getElementById('menu-prev');
+        const nextBtn = document.getElementById('menu-next');
+        const counter = document.getElementById('menu-current-page');
+        const hint = document.getElementById('menu-hint');
+        const sectionBar = menuModal.querySelector('.menu-sections');
+        const sectionBtns = Array.from(menuModal.querySelectorAll('.menu-section-btn'));
+        const MAX_ZOOM = 4;
+        let current = 1;
+        let opener = null;
+        let isOpen = false;
+        let zoomed = null; // { page, img, scale }
 
-    function openMenuModal() {
-        menuModal.classList.add('show');
-        document.body.style.overflow = 'hidden';
-        
-        // Load menu page images on demand when modal is opened
-        const menuImages = menuModal.querySelectorAll('.menu-page img[data-src]');
-        menuImages.forEach(img => {
-            img.src = img.getAttribute('data-src');
-            img.removeAttribute('data-src');
+        const loadImage = (n) => {
+            const img = pages[n - 1] && pages[n - 1].querySelector('img[data-src]');
+            if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+        };
+        const loadAround = (n) => { loadImage(n); loadImage(n + 1); loadImage(n - 1); };
+
+        const updateUi = () => {
+            if (counter) counter.textContent = current;
+            if (prevBtn) prevBtn.disabled = current === 1;
+            if (nextBtn) nextBtn.disabled = current === total;
+            pages.forEach((p, i) => p.setAttribute('aria-hidden', String(i + 1 !== current)));
+            let active = null;
+            sectionBtns.forEach(btn => { if (+btn.dataset.page <= current) active = btn; });
+            sectionBtns.forEach(btn => {
+                const on = btn === active;
+                btn.classList.toggle('active', on);
+                if (on) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
+            });
+            if (active && sectionBar) {
+                const left = active.offsetLeft - (sectionBar.clientWidth - active.offsetWidth) / 2;
+                sectionBar.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+            }
+            loadAround(current);
+        };
+
+        const hideHint = () => { if (hint) hint.classList.add('is-hidden'); };
+
+        // ── Zoom ────────────────────────────────────────────────────────────
+        const fitWidth = (page, img) => {
+            const ratio = (img.naturalWidth || 1065) / (img.naturalHeight || 1477);
+            const w = page.clientWidth, h = page.clientHeight;
+            return Math.min(w, h * ratio);
+        };
+        // Zoom `page` to `scale`, keeping the point (fx, fy) inside the page still.
+        const setZoom = (page, scale, fx, fy) => {
+            const img = page.querySelector('img');
+            // Only the page on screen can zoom (not one still sliding past).
+            if (!img || +page.dataset.page !== current) return;
+            scale = Math.min(MAX_ZOOM, Math.max(1, scale));
+            const before = zoomed && zoomed.page === page ? zoomed.scale : 1;
+            if (scale <= 1.02) { resetZoom(); return; }
+            const base = fitWidth(page, img);
+            const contentX = page.scrollLeft + fx;
+            const contentY = page.scrollTop + fy;
+            if (!zoomed || zoomed.page !== page) {
+                resetZoom();
+                page.classList.add('is-zoomed');
+                menuStrip.classList.add('is-zoomed');
+            }
+            img.style.width = Math.round(base * scale) + 'px';
+            const r = scale / before;
+            // Before zooming in, the image is centred, so measure from its own edges.
+            const offX = before === 1 ? Math.max(0, (page.clientWidth - base) / 2) : 0;
+            const offY = before === 1 ? Math.max(0, (page.clientHeight - base / ((img.naturalWidth || 1065) / (img.naturalHeight || 1477))) / 2) : 0;
+            page.scrollTo({ left: (contentX - offX) * r - fx, top: (contentY - offY) * r - fy, behavior: 'instant' });
+            zoomed = { page, img, scale };
+            hideHint();
+        };
+        function resetZoom() {
+            if (!zoomed) return;
+            zoomed.img.style.width = '';
+            zoomed.page.classList.remove('is-zoomed');
+            zoomed.page.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+            menuStrip.classList.remove('is-zoomed');
+            zoomed = null;
+        }
+
+        // ── Turning pages ───────────────────────────────────────────────────
+        // While a button-started slide is running, ignore the in-between
+        // scroll positions so the page number doesn't flicker back.
+        let sliding = 0, slideTimer;
+        const goTo = (n, smooth = true) => {
+            n = Math.min(total, Math.max(1, n));
+            resetZoom();
+            sliding = n;
+            clearTimeout(slideTimer);
+            slideTimer = setTimeout(() => { sliding = 0; }, 1200);
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            menuStrip.scrollTo({ left: (n - 1) * menuStrip.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'instant' });
+            if (n !== current) { current = n; updateUi(); }
+        };
+        let scrollTimer;
+        menuStrip.addEventListener('scroll', () => {
+            if (zoomed) return;
+            if (sliding) {
+                if (Math.abs(menuStrip.scrollLeft - (sliding - 1) * menuStrip.clientWidth) < 2) sliding = 0;
+                return;
+            }
+            const n = Math.round(menuStrip.scrollLeft / Math.max(1, menuStrip.clientWidth)) + 1;
+            if (n !== current) { current = Math.min(total, Math.max(1, n)); updateUi(); }
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(hideHint, 150);
+        }, { passive: true });
+        window.addEventListener('resize', () => { if (isOpen) { resetZoom(); goTo(current, false); } });
+        // A finger on the strip always takes over from a button-started slide.
+        menuStrip.addEventListener('touchstart', () => { sliding = 0; }, { passive: true });
+
+        // ── Gestures ────────────────────────────────────────────────────────
+        let lastTap = { time: 0, x: 0, y: 0 };
+        let pinch = null;
+        const pointIn = (page, clientX, clientY) => {
+            const r = page.getBoundingClientRect();
+            return { x: clientX - r.left, y: clientY - r.top };
+        };
+        pages.forEach(page => {
+            page.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    const [a, b] = e.touches;
+                    const mid = pointIn(page, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+                    pinch = { dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), scale: zoomed && zoomed.page === page ? zoomed.scale : 1, mid };
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            page.addEventListener('touchmove', (e) => {
+                if (!pinch || e.touches.length !== 2) return;
+                e.preventDefault();
+                const [a, b] = e.touches;
+                const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+                const target = pinch.scale * dist / pinch.dist;
+                if (target > 1.02 || zoomed) setZoom(page, target, pinch.mid.x, pinch.mid.y);
+            }, { passive: false });
+            page.addEventListener('touchend', (e) => {
+                if (pinch) {
+                    if (e.touches.length < 2) pinch = null;
+                    lastTap.time = 0;
+                    return;
+                }
+                if (e.changedTouches.length !== 1 || e.touches.length) return;
+                const t = e.changedTouches[0];
+                const now = Date.now();
+                if (now - lastTap.time < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) {
+                    e.preventDefault();
+                    const pt = pointIn(page, t.clientX, t.clientY);
+                    if (zoomed) resetZoom(); else setZoom(page, 2.5, pt.x, pt.y);
+                    lastTap.time = 0;
+                } else {
+                    lastTap = { time: now, x: t.clientX, y: t.clientY };
+                }
+            });
+            // Mouse: double-click to zoom, drag to pan while zoomed.
+            page.addEventListener('dblclick', (e) => {
+                const pt = pointIn(page, e.clientX, e.clientY);
+                if (zoomed) resetZoom(); else setZoom(page, 2.5, pt.x, pt.y);
+            });
+            let drag = null;
+            page.addEventListener('mousedown', (e) => {
+                if (!zoomed || zoomed.page !== page) return;
+                drag = { x: e.clientX, y: e.clientY, left: page.scrollLeft, top: page.scrollTop };
+                page.classList.add('is-dragging');
+                e.preventDefault();
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!drag) return;
+                page.scrollTo({ left: drag.left - (e.clientX - drag.x), top: drag.top - (e.clientY - drag.y), behavior: 'instant' });
+            });
+            window.addEventListener('mouseup', () => { drag = null; page.classList.remove('is-dragging'); });
         });
-        
-        goToMenuPage(1);
-    }
 
-    function closeMenuModal() {
-        menuModal.classList.remove('show');
-        document.body.style.overflow = '';
-    }
+        // ── Open / close ────────────────────────────────────────────────────
+        const showMenu = (page = 1) => {
+            opener = document.activeElement;
+            isOpen = true;
+            menuModal.classList.add('show');
+            document.documentElement.classList.add('menu-viewer-open');
+            document.body.style.overflow = 'hidden';
+            loadAround(page);
+            current = 0;
+            // Wait one frame so the strip has its size before scrolling to the page.
+            requestAnimationFrame(() => {
+                goTo(page, false);
+                if (current !== page) { current = page; updateUi(); }
+                setTimeout(() => pages.forEach((_, i) => loadImage(i + 1)), 800);
+            });
+            let seen = false;
+            try { seen = sessionStorage.getItem('bambu-menu-hint') === '1'; sessionStorage.setItem('bambu-menu-hint', '1'); } catch (_) {}
+            if (hint) {
+                hint.classList.toggle('is-hidden', seen);
+                if (!seen) setTimeout(hideHint, 5000);
+            }
+            // The phone's back button should close the menu, not leave the page.
+            try { history.pushState({ bambuMenu: true }, ''); } catch (_) {}
+            if (closeBtn) closeBtn.focus({ preventScroll: true });
+        };
+        const hideMenu = () => {
+            if (!isOpen) return;
+            isOpen = false;
+            resetZoom();
+            menuModal.classList.remove('show');
+            document.documentElement.classList.remove('menu-viewer-open');
+            document.body.style.overflow = '';
+            if (opener && opener.focus) opener.focus({ preventScroll: true });
+        };
+        const requestClose = () => {
+            if (history.state && history.state.bambuMenu) history.back(); // popstate closes it
+            else hideMenu();
+        };
+        window.addEventListener('popstate', () => { if (isOpen) hideMenu(); });
 
-    function goToMenuPage(page) {
-        currentMenuPage = page;
-        // Update pages
-        menuPages.forEach(p => p.classList.remove('active'));
-        const target = document.querySelector(`.menu-page[data-page="${page}"]`);
-        if (target) target.classList.add('active');
-        // Update counter
-        if (menuCurrentPageEl) menuCurrentPageEl.textContent = page;
-        // Update dots
-        menuDots.forEach(d => {
-            d.classList.toggle('active', parseInt(d.dataset.page) === page);
+        document.addEventListener('click', (e) => {
+            const trigger = e.target.closest('#open-menu-btn, #open-menu-mobile, [data-open-menu], [data-menu-page]');
+            if (!trigger) return;
+            e.preventDefault();
+            showMenu(parseInt(trigger.dataset.menuPage, 10) || 1);
         });
-        // Update buttons
-        if (menuPrevBtn) menuPrevBtn.disabled = page === 1;
-        if (menuNextBtn) menuNextBtn.disabled = page === totalMenuPages;
+        if (closeBtn) closeBtn.addEventListener('click', requestClose);
+        menuModal.querySelector('.menu-modal-overlay')?.addEventListener('click', requestClose);
+        if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+        sectionBtns.forEach(btn => btn.addEventListener('click', () => goTo(+btn.dataset.page)));
+
+        document.addEventListener('keydown', (e) => {
+            if (!isOpen) return;
+            if (e.key === 'ArrowRight') goTo(current + 1);
+            else if (e.key === 'ArrowLeft') goTo(current - 1);
+            else if (e.key === 'Escape') requestClose();
+            else if (e.key === 'Tab') {
+                // Keep keyboard focus inside the viewer.
+                const items = Array.from(menuModal.querySelectorAll('button:not([disabled])'));
+                const first = items[0], last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
     }
-
-    // Open triggers
-    const openMenuBtnDesktop = document.getElementById('open-menu-btn');
-    const openMenuBtnMobile = document.getElementById('open-menu-mobile');
-    if (openMenuBtnDesktop) openMenuBtnDesktop.addEventListener('click', (e) => { e.preventDefault(); openMenuModal(); });
-    if (openMenuBtnMobile) openMenuBtnMobile.addEventListener('click', (e) => { e.preventDefault(); openMenuModal(); });
-
-    // Close triggers
-    if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenuModal);
-    if (menuModal) {
-        document.querySelector('.menu-modal-overlay')?.addEventListener('click', closeMenuModal);
-    }
-
-    // Prev / Next
-    if (menuPrevBtn) menuPrevBtn.addEventListener('click', () => { if (currentMenuPage > 1) goToMenuPage(currentMenuPage - 1); });
-    if (menuNextBtn) menuNextBtn.addEventListener('click', () => { if (currentMenuPage < totalMenuPages) goToMenuPage(currentMenuPage + 1); });
-
-    // Dot navigation
-    menuDots.forEach(dot => {
-        dot.addEventListener('click', () => goToMenuPage(parseInt(dot.dataset.page)));
-    });
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-        if (!menuModal?.classList.contains('show')) return;
-        if (e.key === 'ArrowRight' && currentMenuPage < totalMenuPages) goToMenuPage(currentMenuPage + 1);
-        if (e.key === 'ArrowLeft' && currentMenuPage > 1) goToMenuPage(currentMenuPage - 1);
-        if (e.key === 'Escape') closeMenuModal();
-    });
 
     // --- Lazy Load Slideshow Images after window load event ---
     window.addEventListener('load', () => {
@@ -311,4 +437,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+});
+
+// Open booking popup when URL ends with #book (used by Google Ads sitelink)
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.location.hash === '#book') {
+        const bookingModal = document.getElementById('booking-modal');
+        if (bookingModal) bookingModal.classList.add('show');
+    }
+});
+
+// The Book a Table page (bambu.ie/book-a-table/) opens the booking form straight away.
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('[data-auto-book]')) {
+        const bookingModal = document.getElementById('booking-modal');
+        if (bookingModal) bookingModal.classList.add('show');
+    }
 });
