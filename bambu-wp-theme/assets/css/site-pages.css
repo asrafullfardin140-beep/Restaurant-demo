@@ -269,3 +269,8 @@ textarea.dark-input{min-height:88px;resize:vertical}
 button,input,select,textarea,optgroup{font-family:inherit}
 input::placeholder,textarea::placeholder{font-family:inherit}
 .gallery-arrow,.gallery-lightbox-nav,.gallery-lightbox-close{display:inline-flex;align-items:center;justify-content:center}
+
+/* Visit page map: loads only when opened */
+.visit-map{padding-top:0;padding-bottom:0}
+.visit-map summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--gold);font-weight:500}
+.visit-map iframe{display:block;width:100%;height:clamp(280px,45vw,420px);margin-top:16px;border:0;border-radius:var(--radius)}

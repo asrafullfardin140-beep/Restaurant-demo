@@ -125,7 +125,7 @@ function bambu_seo_map() {
         'our-story' => array( 'Our Story | Halal Indian & Thai Restaurant Limerick', 'The story of Bambu, Limerick city centre restaurant serving authentic Indian and Thai cuisine made fresh with halal-certified meat.' ),
         'gallery'   => array( 'Gallery | Bambu Indian & Thai Restaurant Limerick', 'Photos of Bambu restaurant and food in Limerick city centre: Indian curries, Thai dishes, our dining room and more.' ),
         'book-a-table' => array( 'Book a Table | Bambu Indian & Thai Restaurant Limerick', "Book a table at Bambu, 28 O'Connell Street, Limerick. Request online in a minute and get an email when your table is confirmed, or call 061 217 661." ),
-        'order-online' => array( 'Order Online | Bambu Takeaway & Delivery Limerick', 'Order Bambu Indian & Thai food online for collection or delivery in Limerick city. Curries, biryani, tandoori, Pad Thai and more.' ),
+        'order-online' => array( 'Indian & Thai Takeaway Limerick | Order Online – Bambu', 'Halal Indian & Thai takeaway in Limerick. Order curries, biryani, tandoori and Pad Thai from Bambu online for collection or delivery in Limerick city.' ),
     );
 }
 function bambu_seo_key() {
