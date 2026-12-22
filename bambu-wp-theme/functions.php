@@ -125,7 +125,7 @@ function bambu_seo_map() {
         'our-story' => array( 'Our Story | Halal Indian & Thai Restaurant Limerick', 'The story of Bambu, Limerick city centre restaurant serving authentic Indian and Thai cuisine made fresh with halal-certified meat.' ),
         'gallery'   => array( 'Gallery | Bambu Indian & Thai Restaurant Limerick', 'Photos of Bambu restaurant and food in Limerick city centre: Indian curries, Thai dishes, our dining room and more.' ),
         'book-a-table' => array( 'Book a Table | Bambu Indian & Thai Restaurant Limerick', "Book a table at Bambu, 28 O'Connell Street, Limerick. Request online in a minute and get an email when your table is confirmed, or call 061 217 661." ),
-        'order-online' => array( 'Indian & Thai Takeaway Limerick | Order Online – Bambu', 'Halal Indian & Thai takeaway in Limerick. Order curries, biryani, tandoori and Pad Thai from Bambu online for collection or delivery in Limerick city.' ),
+        'order-online' => array( 'Order Online | Indian & Thai Takeaway Limerick – Bambu', 'Halal Indian & Thai takeaway in Limerick. Order curries, biryani, tandoori and Pad Thai from Bambu online for collection or delivery in Limerick city.' ),
     );
 }
 function bambu_seo_key() {
@@ -217,6 +217,31 @@ function bambu_website_schema() {
     echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'bambu_website_schema', 4 );
+
+/**
+ * Open Graph tags: og:site_name is one of the signals Google reads for the
+ * site name; the rest give links shared on WhatsApp and Facebook a proper preview.
+ */
+function bambu_open_graph() {
+    $map = bambu_seo_map();
+    $key = bambu_seo_key();
+    if ( ! isset( $map[ $key ] ) ) {
+        return;
+    }
+    $tags = array(
+        'og:site_name'   => 'Bambu Restaurant',
+        'og:type'        => 'website',
+        'og:locale'      => 'en_IE',
+        'og:title'       => $map[ $key ][0],
+        'og:description' => $map[ $key ][1],
+        'og:url'         => is_front_page() ? home_url( '/' ) : get_permalink( get_queried_object_id() ),
+        'og:image'       => get_template_directory_uri() . '/assets/hero-1.jpg',
+    );
+    foreach ( $tags as $property => $content ) {
+        echo '<meta property="' . esc_attr( $property ) . '" content="' . esc_attr( $content ) . '">' . "\n";
+    }
+}
+add_action( 'wp_head', 'bambu_open_graph', 3 );
 
 /**
  * Keep only the real restaurant pages in the sitemap and in Google.

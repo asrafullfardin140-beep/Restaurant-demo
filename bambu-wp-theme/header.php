@@ -51,7 +51,7 @@ $t = get_template_directory_uri();
             </div>
 
             <!-- Desktop navigation links -->
-            <div class="nav-links"><a href="<?php echo esc_url( home_url( '/our-story/' ) ); ?>">Our Story</a><a href="<?php echo esc_url( home_url( '/menu/' ) ); ?>">Menu</a><a href="<?php echo esc_url( home_url( '/gallery/' ) ); ?>">Gallery</a><a href="<?php echo esc_url( home_url( '/visit/' ) ); ?>">Visit</a><a class="desktop-order" href="https://food-hub.ie/limerick/bambu-restaurant/4204725/ordernow" target="_blank" rel="noopener">Order Now</a><a class="desktop-book btn-book" href="<?php echo esc_url( home_url( '/book-a-table/' ) ); ?>">Book a Table</a></div>
+            <div class="nav-links"><a href="<?php echo esc_url( home_url( '/our-story/' ) ); ?>">Our Story</a><a href="<?php echo esc_url( home_url( '/menu/' ) ); ?>">Menu</a><a href="<?php echo esc_url( home_url( '/gallery/' ) ); ?>">Gallery</a><a href="<?php echo esc_url( home_url( '/visit/' ) ); ?>">Visit</a><a class="desktop-order" href="<?php echo esc_url( home_url( '/order-online/' ) ); ?>">Order Online</a><a class="desktop-book btn-book" href="<?php echo esc_url( home_url( '/book-a-table/' ) ); ?>">Book a Table</a></div>
 
             <!-- Mobile dropdown navigation -->
             <div class="mobile-nav-menu" id="mobile-nav-menu">
